@@ -5,5 +5,8 @@
 	path = ArduinoDriver
 	url = https://github.com/Bjoerk92/ArduinoDriver.git
 [submodule "AVR-CMSIS"]
-	path = AVR-CMSIS
+	path = Components/AVR-CMSIS
 	url = https://github.com/Bjoerk92/AVR-CMSIS.git
+[submodule "Components/c-RegisterMonitor"]
+	path = Components/c-RegisterMonitor
+	url = https://github.com/Bjoerk92/c-RegisterMonitor.git
