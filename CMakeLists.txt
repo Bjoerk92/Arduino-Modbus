@@ -23,6 +23,10 @@ target_link_libraries(Modbus PRIVATE
 
 set_target_properties(Modbus PROPERTIES SUFFIX ".elf")
 
+target_link_options(Modbus PRIVATE
+    "-Wl,-Map=${CMAKE_CURRENT_BINARY_DIR}/Modbus.map"
+)
+
 add_custom_command(
     TARGET Modbus POST_BUILD
     COMMAND "${CMAKE_OBJCOPY}" -R .eeprom -O ihex
