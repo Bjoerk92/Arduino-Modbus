@@ -18,6 +18,7 @@ add_executable(Modbus
 target_link_libraries(Modbus PRIVATE
     CMSIS
     DRIVER
+    RegisterMonitor_lib
 )
 
 set_target_properties(Modbus PROPERTIES SUFFIX ".elf")
