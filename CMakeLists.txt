@@ -1,33 +1,32 @@
-cmake_minimum_required(VERSION 3.10)
+cmake_minimum_required(VERSION 3.20)
 
-set(TARGET_CHIP "ATmega328P" CACHE STRING "Target AVR chip")
-set(F_CPU "16000000UL" CACHE STRING "CPU clock frequency")
-set(BAUD "9600" CACHE STRING "UART baud rate")
+set(CMAKE_TOOLCHAIN_FILE
+    "${CMAKE_CURRENT_SOURCE_DIR}/AVR-CMSIS/toolchain/avr-toolchain.cmake"
+    CACHE FILEPATH "AVR GCC toolchain file")
 
-if(NOT DEFINED CMAKE_TOOLCHAIN_FILE)
-    set(CMAKE_TOOLCHAIN_FILE "${CMAKE_CURRENT_SOURCE_DIR}/../ArduinoSys/toolchain/avr_toolchain.cmake" CACHE FILEPATH "Toolchain file for AVR")
-endif()
+project(Arduino-Modbus VERSION 2.0 LANGUAGES C CXX ASM)
 
-project (Modbus C CXX ASM)
+set(TARGET "Arduino" CACHE STRING "Driver target to build")
+set(TARGET_CHIP "Atmega328p" CACHE STRING "AVR chip to build")
 
-set(CMAKE_BUILD_TYPE Release)
+add_subdirectory(AVR-CMSIS)
 
-# Project setup
-add_executable(${PROJECT_NAME} main.c)
-set_target_properties(${PROJECT_NAME} PROPERTIES OUTPUT_NAME "${PROJECT_NAME}.elf")
-
-target_link_libraries(${PROJECT_NAME} PUBLIC
-    AVR_CMSIS
-    Drivers
+add_executable(Modbus
+    main.c
 )
 
-add_subdirectory(Components)
-add_subdirectory(ArduinoSys/AVR_CMSIS)
-add_subdirectory(ArduinoDriver/Drivers)
+target_link_libraries(Modbus PRIVATE
+    CMSIS
+    DRIVER
+)
 
-# Compiling targets
-add_custom_target(strip ALL     ${AVRSTRIP} "${PROJECT_NAME}.elf" DEPENDS ${PROJECT_NAME})
-add_custom_target(hex   ALL     ${OBJCOPY} -R .eeprom -O ihex "${PROJECT_NAME}.elf" "${PROJECT_NAME}.hex" DEPENDS strip)
-add_custom_target(eeprom        ${OBJCOPY} -j .eeprom --change-section-lma .eeprom=0 -O ihex "${PROJECT_NAME}.elf" "${PROJECT_NAME}.eeprom" DEPENDS strip)
+set_target_properties(Modbus PROPERTIES SUFFIX ".elf")
 
-add_custom_target(flash ${AVRDUDE} -c ${PROG_TYPE} -p ${MCU} -U flash:w:${PROJECT_NAME}.hex DEPENDS hex)
+add_custom_command(
+    TARGET Modbus POST_BUILD
+    COMMAND "${CMAKE_OBJCOPY}" -R .eeprom -O ihex
+            "$<TARGET_FILE:Modbus>"
+            "${CMAKE_CURRENT_BINARY_DIR}/Modbus.hex"
+    BYPRODUCTS "${CMAKE_CURRENT_BINARY_DIR}/Modbus.hex"
+    VERBATIM
+)
