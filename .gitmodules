@@ -4,3 +4,6 @@
 [submodule "ArduinoDriver"]
 	path = ArduinoDriver
 	url = https://github.com/Bjoerk92/ArduinoDriver.git
+[submodule "AVR-CMSIS"]
+	path = AVR-CMSIS
+	url = https://github.com/Bjoerk92/AVR-CMSIS.git
